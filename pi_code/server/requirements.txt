@@ -1,0 +1,15 @@
+{
+    "name": "picode-server",
+    "version": "1.0.0",
+    "scripts": {
+        "start": "uvicorn main:app --host 0.0.0.0 --port 8000",
+        "dev": "uvicorn main:app --host 0.0.0.0 --port 8000 --reload"
+    },
+    "dependencies": {
+        "fastapi": "^0.109.0",
+        "uvicorn": "^0.27.0",
+        "RPi.GPIO": "^0.7.1",
+        "Adafruit-DHT": "^1.4.0",
+        "adafruit-circuitpython-dht": "^3.7.0"
+    }
+}

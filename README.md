@@ -1,104 +1,96 @@
-# 🌱 Smart Irrigation System (IoT + Automation)
+# Smart Irrigation System (IoT)
 
-A plug-and-play IoT-based smart irrigation system using **Raspberry Pi**, **Python backend**, and a **Next.js dashboard** for monitoring and control.
-
----
-
-## 🚀 Features
-
-* 📡 Real-time sensor data collection (soil moisture, temperature, humidity, light, sound)
-* 🔁 Periodic data streaming (every 10 seconds)
-* 💾 CSV-based data logging with timestamps
-* 🤖 Automatic irrigation based on sensor thresholds
-* 🎛️ Manual + Auto control via web UI
-* ⚡ Pump control using relay module
+A plug-and-play IoT-based smart irrigation system using **Raspberry Pi**, **Python/FastAPI backend**, and a **Next.js dashboard** for monitoring.
 
 ---
 
-## 🧱 Architecture
+## Architecture
 
 ```
-Raspberry Pi (Sensors + Pump)
-        ↓
-  HTTP (POST)
-        ↓
-Laptop Server (Flask/FastAPI)
-        ↓
-   CSV Storage + Logic
-        ↓
- Control Commands → Raspberry Pi
-        ↓
-     Next.js UI (Dashboard)
+┌─────────────┐     HTTP/FastAPI      ┌─────────────────┐
+│ Host Laptop │◄─────────────────────►│   Raspberry Pi  │
+│   (Next.js) │   http://PI_IP:8000  │   (FastAPI)     │
+│   :3000     │                       │                 │
+└─────────────┘                       │ ┌─────────────┐ │
+                                      │ │sensor_tests │ │
+                                      │ │  - hw209    │ │
+                                      │ │  - raindrop │ │
+                                      │ │  - dht11    │ │
+                                      │ │  - sound    │ │
+                                      │ │  - main.py  │ │
+                                      │ └─────────────┘ │
+                                      └─────────────────┘
 ```
 
 ---
 
-## 🛠️ Tech Stack
+## Project Structure
 
-* **Raspberry Pi** – Sensor data collection + actuator control
-* **Python (Flask/FastAPI)** – Backend server
-* **Next.js** – Frontend dashboard
-* **CSV** – Data storage (for simplicity)
+```
+pi_code/
+├── sensor_tests/          # Sensor modules (runs on Pi)
+│   ├── hw209.py           # Soil moisture sensor
+│   ├── raindrop.py        # Rain detection sensor
+│   ├── dht11.py           # Temperature/humidity sensor
+│   ├── sound.py           # Sound level sensor
+│   └── main.py            # Aggregates all sensor data
+└── server/
+    ├── main.py            # FastAPI server
+    └── requirements.txt   # Python dependencies
+
+ui/                        # Host laptop Next.js dashboard
+├── src/
+│   ├── app/               # Next.js app router
+│   ├── components/        # React components
+│   └── lib/               # API utilities
+└── package.json
+```
 
 ---
 
-## 📦 Setup
+## Setup
 
 ### 1. Raspberry Pi
 
-* Connect sensors + relay module
-* Run sensor script to:
+```bash
+cd pi_code/server
+pip install -r requirements.txt
+python main.py
+```
 
-  * Read data
-  * Send to server every 10s
-* Run pump control server
-* Enable auto-start on boot
+### 2. Host Laptop
 
----
+```bash
+cd ui
+npm install
+npm run dev
+```
 
-### 2. Backend (Laptop)
-
-* Start Python server:
-
-  * Receives sensor data (`/data`)
-  * Stores in CSV
-  * Runs irrigation logic
-* Sends pump control commands (`/pump`)
-
----
-
-### 3. Frontend (Next.js)
-
-* Dashboard to:
-
-  * View live sensor data
-  * Toggle **Auto / Manual mode**
-  * Control pump manually
+Update `ui/.env.local` with your Pi's IP:
+```
+PI_SERVER_URL=http://192.168.1.100:8000
+```
 
 ---
 
-## 🔄 Workflow
+## API Endpoints
 
-1. Sensors collect data on Raspberry Pi
-2. Data sent to backend every 10 seconds
-3. Backend logs data + evaluates conditions
-4. Pump triggered automatically or via UI
-5. UI displays system status in real-time
-
----
-
-## 📌 Future Improvements
-
-* 📊 Data visualization (charts)
-* 🧠 ML-based irrigation prediction
-* ☁️ Cloud deployment
-* 🔗 LangChain-based scheduling (fertilizer/pesticides)
+| Endpoint | Description |
+|----------|-------------|
+| `GET /api/sensors` | All sensor data |
+| `GET /api/sensors/soil` | Soil moisture |
+| `GET /api/sensors/rain` | Rain status |
+| `GET /api/sensors/dht11` | Temperature/humidity |
+| `GET /api/sensors/sound` | Sound level |
+| `GET /api/health` | Health check |
 
 ---
 
-## ⚠️ Notes
+## Hardware
 
-* Ensure both devices are on the same network
-* Use static IP or hostname for communication
-* Configure firewall to allow required ports
-
+| Sensor | GPIO/Pin |
+|--------|----------|
+| HW-209 (soil) | GPIO 17 |
+| Raindrop | GPIO 27 |
+| DHT11 | GPIO 4 |
+| Sound (ADC) | Channel 0 |
