@@ -1,22 +1,31 @@
-import Adafruit_DHT
+import adafruit_dht
+import board
 import time
 
 
 class DHT11Sensor:
-    def __init__(self, pin=4):
-        self.pin = pin
-        self.sensor = Adafruit_DHT.DHT11
+    def __init__(self, pin=board.D4):  # GPIO4 (physical pin 7)
+        self.dht = adafruit_dht.DHT11(pin, use_pulseio=False)
 
     def read_dht(self):
         try:
-            humidity, temperature = Adafruit_DHT.read_retry(self.sensor, self.pin)
-            if humidity is not None and temperature is not None:
+            temperature = self.dht.temperature
+            humidity = self.dht.humidity
+
+            if temperature is not None and humidity is not None:
                 return {
                     "temperature": round(temperature, 1),
                     "humidity": round(humidity, 1),
                 }
+
             return {"error": "Failed to read from DHT11 sensor"}
+
+        except RuntimeError as e:
+            # DHT sensors often throw transient errors
+            return {"error": str(e)}
+
         except Exception as e:
+            self.dht.exit()
             return {"error": str(e)}
 
     def read_temperature(self):
@@ -30,12 +39,15 @@ class DHT11Sensor:
 
 if __name__ == "__main__":
     sensor = DHT11Sensor()
+
     try:
         while True:
             data = sensor.read_dht()
             print(
-                f"Temperature: {data.get('temperature')}°C, Humidity: {data.get('humidity')}%"
+                f"Temperature: {data.get('temperature')}°C, "
+                f"Humidity: {data.get('humidity')}%"
             )
             time.sleep(2)
+
     except KeyboardInterrupt:
-        pass
+        print("Stopped")
